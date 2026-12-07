@@ -1,6 +1,9 @@
 import { useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton.jsx'
+import SongListItem from '../components/SongListItem.jsx'
 import { categories } from '../data/categories.js'
+import { getSongsByCategory } from '../data/songs.js'
+import '../styles/category.css'
 import NotFoundPage from './NotFoundPage.jsx'
 
 export default function CategoryPage() {
@@ -9,11 +12,19 @@ export default function CategoryPage() {
 
   if (!category) return <NotFoundPage />
 
+  const songs = getSongsByCategory(category.slug)
+
   return (
     <main className="reading-layout">
       <BackButton to="/">Back to Home</BackButton>
       <h1>{category.label}</h1>
-      <p>No songs are available in this category yet.</p>
+      {songs.length ? (
+        <ul className="song-list">
+          {songs.map((song) => <SongListItem key={song.id} song={song} />)}
+        </ul>
+      ) : (
+        <p className="secondary-text">No songs are available in this category yet.</p>
+      )}
     </main>
   )
 }

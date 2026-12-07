@@ -1,6 +1,6 @@
 # Anugraha Choir
 
-A React and Vite frontend for Anugraha Choir. The home screen displays the five choir categories. Category destinations are reserved for a later release.
+A React and Vite frontend for Anugraha Choir. The home screen links to five choir categories. Each category contains three temporary demonstration songs with original illustrative Nepali lyrics. The sample catalogue lives in `src/data/songs.js`.
 
 ## Local development
 

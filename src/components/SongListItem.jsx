@@ -1,11 +1,11 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export default function SongListItem({ song }) {
+export default function SongListItem({ title, to }) {
   return (
     <li>
-      <Link className="song-row" to={`/category/${song.categorySlug}/song/${song.id}`}>
-        <span lang="ne">{song.title}</span>
+      <Link className="song-row" to={to}>
+        <span lang="ne">{title}</span>
         <ChevronRight size={20} aria-hidden="true" />
       </Link>
     </li>

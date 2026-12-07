@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { chromium } from 'playwright-core'
+import { getChristmasSongs } from '../src/data/christmasSongs.js'
 import { categories } from '../src/data/categories.js'
 import { getSongById, getSongsByCategory } from '../src/data/songs.js'
 
@@ -28,9 +29,15 @@ async function assertNoHorizontalOverflow(page) {
 }
 
 async function assertTouchTargets(page) {
-  for (const control of await page.locator('main a, main button').all()) {
-    const box = await control.boundingBox()
-    assert.ok(box?.width >= 48 && box?.height >= 48, `Touch target below 48px on ${page.url()}`)
+  const targets = await page.locator('main a, main button').evaluateAll((controls) =>
+    controls.map((control) => {
+      const { width, height } = control.getBoundingClientRect()
+      return { label: control.textContent.trim(), width, height }
+    }),
+  )
+  assert.ok(targets.length > 0)
+  for (const { label, width, height } of targets) {
+    assert.ok(width >= 48 && height >= 48, `${label} has a ${width} × ${height}px target on ${page.url()}`)
   }
 }
 
@@ -39,7 +46,7 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
   suite.after(() => browser.close())
 
   async function visitTestPage(context, run) {
-    const page = await browser.newPage({ baseURL })
+    const page = await browser.newPage({ baseURL, timezoneId: 'America/Los_Angeles' })
     const errors = []
 
     page.on('pageerror', (error) => errors.push(error.message))
@@ -62,7 +69,10 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
       const seenIds = new Set()
       await page.goto('/')
       await heading(page, 'Anugraha Choir')
-      assert.deepEqual(await page.locator('main a').allTextContents(), [
+      await page.getByRole('link', { name: 'Saturday Song', exact: true }).click()
+      assert.equal(new URL(page.url()).pathname, '/saturday')
+      await heading(page, 'Anugraha Choir')
+      assert.deepEqual(await page.locator('.category-list a').allTextContents(), [
         'Chorus', 'Bhajan', 'Worship Song', 'Bheti', 'Closing Hymn',
       ])
 
@@ -93,11 +103,92 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
           await heading(page, label)
         }
 
-        await page.getByRole('link', { name: 'Back to Home' }).click()
+        await page.getByRole('link', { name: 'Back to Saturday Song' }).click()
         await heading(page, 'Anugraha Choir')
+        assert.equal(new URL(page.url()).pathname, '/saturday')
       }
 
       assert.equal(seenIds.size, 15)
+      await page.getByRole('link', { name: 'Back to Home' }).click()
+      await page.getByRole('link', { name: 'Saturday Song', exact: true }).waitFor()
+    })
+  })
+
+  await suite.test('Christmas cards, sorting, direct links, scripture and history', async (t) => {
+    await visitTestPage(t, async (page) => {
+      await page.goto('/')
+      await heading(page, 'Anugraha Choir')
+      assert.deepEqual(await page.getByRole('link').evaluateAll((links) =>
+        links.map((link) => link.getAttribute('href')),
+      ), ['/christmas', '/saturday'])
+
+      await page.getByRole('link', { name: 'Christmas Song', exact: true }).click()
+      await heading(page, 'Christmas Song')
+      const titles = await page.locator('.song-list a').allTextContents()
+      assert.deepEqual(titles, ['आशाको बिहान', 'चरवाहाको खुसी', 'बेथलेहेमको रात'])
+      assert.deepEqual(await page.evaluate((names) =>
+        [...names].reverse().sort(new Intl.Collator('ne-NP').compare), titles,
+      ), titles)
+
+      const saturdayTitles = categories.flatMap(({ slug }) => getSongsByCategory(slug).map(({ title }) => title))
+      assert.ok(titles.every((title) => !saturdayTitles.includes(title)))
+
+      for (const song of getChristmasSongs()) {
+        await page.getByRole('link', { name: song.title, exact: true }).click()
+        await heading(page, song.title)
+        assert.equal(new URL(page.url()).pathname, `/christmas/song/${song.id}`)
+        assert.deepEqual(await page.locator('.lyrics p').allTextContents(), song.lyrics)
+        assert.equal(await page.locator('.scripture-panel').isVisible(), false)
+        await page.getByRole('button', { name: 'View Scripture' }).click()
+        await page.getByText('नमुना नेपाली भावार्थ').waitFor()
+        assert.equal(await page.getByText(song.scriptures[0].text).isVisible(), true)
+        await page.getByRole('link', { name: 'Back to Christmas Song' }).click()
+        await heading(page, 'Christmas Song')
+      }
+
+      await page.goBack()
+      await heading(page, 'बेथलेहेमको रात')
+      assert.equal(await page.locator('.scripture-panel').isVisible(), false)
+      await page.goForward()
+      await heading(page, 'Christmas Song')
+      await page.goto('/christmas/song/aashako-bihan')
+      await heading(page, 'आशाको बिहान')
+      await page.goto('/christmas/song/bihan-ko-jyoti')
+      await heading(page, 'Page not found')
+      await page.getByRole('link', { name: 'Back to Christmas Song' }).click()
+      await heading(page, 'Christmas Song')
+    })
+  })
+
+  await suite.test('calendar cards refresh at Kathmandu midnight and resume while offline', async (t) => {
+    await visitTestPage(t, async (page) => {
+      await page.clock.install({ time: new Date('2026-12-24T18:12:50.000Z') })
+      await page.clock.pauseAt(new Date('2026-12-24T18:13:00.000Z'))
+      await page.goto('/')
+      await page.getByText('0 days · 0 hours · 2 minutes').waitFor()
+      assert.equal(await page.locator('#saturday-date').getAttribute('datetime'), '2026-12-26')
+
+      await page.context().setOffline(true)
+      await page.clock.runFor(60_000)
+      await page.getByText('0 days · 0 hours · 1 minute').waitFor()
+      await page.clock.runFor(60_000)
+      await page.getByText('Merry Christmas!', { exact: true }).waitFor()
+
+      await page.evaluate(() => {
+        const browserDocument = globalThis.document
+        Object.defineProperty(browserDocument, 'hidden', { value: true, configurable: true })
+        browserDocument.dispatchEvent(new Event('visibilitychange'))
+      })
+      await page.clock.setSystemTime(new Date('2026-12-26T18:15:00.000Z'))
+      assert.equal(await page.locator('#saturday-date').getAttribute('datetime'), '2026-12-26')
+      await page.evaluate(() => {
+        const browserDocument = globalThis.document
+        Reflect.deleteProperty(browserDocument, 'hidden')
+        browserDocument.dispatchEvent(new Event('visibilitychange'))
+      })
+      await page.locator('time[datetime="2027-01-02"]').waitFor()
+      await page.getByText('363 days · 0 hours · 0 minutes').waitFor()
+      await page.context().setOffline(false)
     })
   })
 
@@ -185,10 +276,28 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
         await assertTouchTargets(page)
         await page.keyboard.press('Tab')
         const focused = page.locator('a:focus-visible')
-        assert.equal(await focused.textContent(), 'Chorus')
+        assert.equal(await focused.getAttribute('href'), '/christmas')
         assert.equal(await focused.evaluate((link) => globalThis.getComputedStyle(link).outlineStyle), 'solid')
 
         await page.keyboard.press('Enter')
+        await heading(page, 'Christmas Song')
+        await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
+        await page.getByRole('link', { name: 'आशाको बिहान' }).click()
+        await heading(page, 'आशाको बिहान')
+        await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
+        await page.getByRole('button', { name: 'View Scripture' }).click()
+        await assertNoHorizontalOverflow(page)
+
+        await page.goto('/')
+        await page.getByRole('link', { name: 'Saturday Song', exact: true }).click()
+        const chorus = page.getByRole('link', { name: 'Chorus', exact: true })
+        await chorus.waitFor()
+        await heading(page, 'Anugraha Choir')
+        await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
+        await chorus.click()
         await heading(page, 'Chorus')
         assert.equal(await page.locator(':focus').textContent(), 'Chorus')
         await assertNoHorizontalOverflow(page)

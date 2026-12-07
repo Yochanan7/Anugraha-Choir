@@ -1,6 +1,6 @@
 # Anugraha Choir
 
-A React and Vite frontend for Anugraha Choir. The home screen links to five choir categories. Each category contains three temporary demonstration songs with original illustrative Nepali lyrics. The sample catalogue lives in `src/data/songs.js`. Each song includes a related passage with a labelled illustrative Nepali paraphrase. These paraphrases are for demonstration and are not verified NNRV quotations.
+A React and Vite frontend for Anugraha Choir. The home screen links to Christmas Song and Saturday Song. Saturday Song has five categories and 15 temporary demonstration songs in `src/data/songs.js`. Christmas Song has three separate demonstration songs in `src/data/christmasSongs.js`. All sample lyrics are original illustrative Nepali content. Each song includes a related passage with a labelled illustrative Nepali paraphrase. These paraphrases are for demonstration and are not verified NNRV quotations.
 
 ## Architecture and operating scope
 
@@ -28,6 +28,13 @@ Prioritise Chrome on budget and mid-range Android phones with 4 GB RAM (approxim
 
 Check production payload sizes with `npm run build`. For mobile performance checks, use Chrome with an Android viewport, a cold cache, network throttling, and CPU slowdown. Desktop emulation does not measure memory use or scrolling performance on a 4 GB Android phone.
 
+## Worship collections and dates
+
+- `/` opens the collection cards, `/saturday` opens the five Saturday categories, and `/christmas` opens the Nepali-alphabetised Christmas list.
+- Saturday category and song URLs remain `/category/:categorySlug` and `/category/:categorySlug/song/:songId`. Christmas songs use `/christmas/song/:songId`.
+- Both date cards use the device clock in Asia/Kathmandu. They update at minute boundaries while visible and refresh when the app returns to the foreground. Calendar calculations run locally after the app loads.
+- The MIT-licensed, dependency-free [calendar converter](https://github.com/remotemerge/nepali-date-converter) uses Bikram Sambat month-length tables for BS 1975–2099 (AD 1918-04-13 to 2043-04-13). An unsupported date displays an unavailable message. `getWorshipDate` accepts a Gregorian `YYYY-MM-DD` override for a future scheduled worship session.
+
 ## Local development
 
 Run `npm ci` to install the locked dependencies, then `npm run dev` to start Vite.
@@ -38,4 +45,4 @@ Run `npm run lint` to check the source and `npm run build` to generate the produ
 
 With Vite running and Google Chrome installed, run `npm test`. The suite uses Node's built-in test runner and the test-only `playwright-core` dependency to drive installed Chrome. It does not download a separate browser. Set `ANUGRAHA_TEST_URL` if Vite uses an address other than `http://localhost:5173`.
 
-The suite covers category filtering, direct URLs and browser history, all 15 songs, scripture disclosure, keyboard focus, and layouts at 320, 375, 390, 440, 768, and 1440 px. A test supplies temporary browser-only fixtures for an empty category and a long song without scripture.
+The suite covers the two collections, all 18 songs, Nepali sorting, deterministic calendar boundaries, in-page calendar updates while offline, direct URLs and browser history, scripture disclosure, keyboard focus, and layouts at 320, 375, 390, 440, 768, and 1440 px. A test supplies temporary browser-only fixtures for an empty category and a long song without scripture.

@@ -8,9 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/frontend.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@remotemerge/nepali-date-converter": "1.2.7",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

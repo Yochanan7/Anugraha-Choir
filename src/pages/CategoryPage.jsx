@@ -16,11 +16,11 @@ export default function CategoryPage() {
 
   return (
     <main className="reading-layout">
-      <BackButton to="/">Back to Home</BackButton>
+      <BackButton to="/saturday">Back to Saturday Song</BackButton>
       <h1 tabIndex={-1}>{category.label}</h1>
       {songs.length ? (
         <ul className="song-list">
-          {songs.map((song) => <SongListItem key={song.id} song={song} />)}
+          {songs.map((song) => <SongListItem key={song.id} title={song.title} to={`/category/${category.slug}/song/${song.id}`} />)}
         </ul>
       ) : (
         <p className="secondary-text">No songs are available in this category yet.</p>

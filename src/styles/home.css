@@ -1,0 +1,48 @@
+.home {
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 10vh, 6rem) 1.5rem 3rem;
+  text-align: center;
+}
+
+.home h1 {
+  margin: 0 0 2rem;
+  font-size: clamp(1.875rem, 6vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.category-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-button {
+  inline-size: 100%;
+  min-block-size: 3.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d5d5d5;
+  border-radius: 0.75rem;
+  color: inherit;
+  background-color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .category-button:hover {
+    background-color: #f6f6f6;
+  }
+}
+
+.category-button:active {
+  background-color: #ededed;
+}
+
+.category-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

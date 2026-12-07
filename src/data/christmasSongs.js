@@ -6,6 +6,7 @@ const songs = [
   {
     id: 'bethlehemko-raat',
     title: 'बेथलेहेमको रात',
+    englishTitle: 'Night in Bethlehem',
     lyrics: [
       'बेथलेहेमको रातमा शान्ति ओर्लियो\nसानो बालकमा ठूलो आशा पलायो',
       'गोठको कुनामा माया भेट्यौँ\nखाली हात भए पनि गीत लिएर आयौँ',
@@ -20,6 +21,7 @@ const songs = [
   {
     id: 'aashako-bihan',
     title: 'आशाको बिहान',
+    englishTitle: 'Morning of Hope',
     lyrics: [
       'अँध्यारो बाटोमा आशाको बिहान खुल्यो\nयेशू आउनुभयो, थाकेको मन उठ्यो',
       'घरघरमा हामी यो खुसी बाँडौँ\nएक्लो मनलाई साथ दिँदै गीत गाऔँ',
@@ -34,6 +36,7 @@ const songs = [
   {
     id: 'charwaha-ko-khusi',
     title: 'चरवाहाको खुसी',
+    englishTitle: 'The Shepherd’s Joy',
     lyrics: [
       'चिसो मैदानमा खबर मीठो सुनियो\nडराएका चरवाहाको मुहार उज्यालियो',
       'हामी पनि खुसी बोकेर अघि बढौँ\nसबैलाई प्रभुको प्रेम सुनाऔँ',
@@ -47,8 +50,8 @@ const songs = [
   },
 ]
 
-export function getChristmasSongs() {
-  return [...songs].sort((first, second) => titleCollator.compare(first.title, second.title))
+export function getChristmasSongs(additionalSongs = []) {
+  return [...songs, ...additionalSongs].sort((first, second) => titleCollator.compare(first.title, second.title))
 }
 
 export function getChristmasSong(songId) {

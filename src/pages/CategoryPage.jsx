@@ -1,30 +1,40 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton.jsx'
-import SongListItem from '../components/SongListItem.jsx'
+import SearchableSongList from '../components/SearchableSongList.jsx'
 import { categories } from '../data/categories.js'
-import { getSongsByCategory } from '../data/songs.js'
-import '../styles/category.css'
+import { getPastSaturday } from '../data/pastSaturdays.js'
+import { listSaturdaySongs } from '../data/worshipCatalogue.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
 export default function CategoryPage() {
-  const { categorySlug } = useParams()
+  const { archiveId, categorySlug } = useParams()
+  const archive = getPastSaturday(archiveId)
   const category = categories.find(({ slug }) => slug === categorySlug)
 
-  if (!category) return <NotFoundPage />
+  if (archiveId && !archive) {
+    return <NotFoundPage backTo="/saturday/previous" backLabel="Back to Previous Saturdays" />
+  }
 
-  const songs = getSongsByCategory(category.slug)
+  const backTo = archive ? `/saturday/previous/${archive.id}` : '/saturday'
+  const backLabel = archive ? 'Back to archived collection' : 'Back to Saturday Song'
+
+  if (!category) {
+    return archive ? <NotFoundPage backTo={backTo} backLabel={backLabel} /> : <NotFoundPage />
+  }
+
+  const categoryPath = `${archive ? backTo : ''}/category/${category.slug}`
 
   return (
     <main className="reading-layout">
-      <BackButton to="/saturday">Back to Saturday Song</BackButton>
+      <BackButton to={backTo}>{backLabel}</BackButton>
       <h1 tabIndex={-1}>{category.label}</h1>
-      {songs.length ? (
-        <ul className="song-list">
-          {songs.map((song) => <SongListItem key={song.id} title={song.title} to={`/category/${category.slug}/song/${song.id}`} />)}
-        </ul>
-      ) : (
-        <p className="secondary-text">No songs are available in this category yet.</p>
-      )}
+      {!archive && <Link className="control list-action" to={`/songs/new?category=${category.slug}`}>Add Song</Link>}
+      <SearchableSongList
+        key={categoryPath}
+        songs={listSaturdaySongs(category.slug, archive)}
+        songPath={(id) => `${categoryPath}/song/${id}`}
+        emptyMessage="No songs are available in this category yet."
+      />
     </main>
   )
 }

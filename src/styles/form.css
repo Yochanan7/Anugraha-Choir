@@ -1,0 +1,23 @@
+.song-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.song-form label,
+.song-field {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.song-form :is(input, select, textarea) {
+  font-weight: 400;
+}
+
+.song-form textarea {
+  resize: vertical;
+}
+
+.song-form [role="alert"] {
+  margin: 0;
+}

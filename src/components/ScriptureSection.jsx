@@ -12,7 +12,7 @@ export default function ScriptureSection({ scriptures }) {
     <div className="scripture">
       <button
         type="button"
-        className="scripture-toggle"
+        className="control scripture-toggle"
         aria-expanded={expanded}
         aria-controls={sectionId}
         onClick={() => setExpanded(!expanded)}
@@ -32,7 +32,7 @@ export default function ScriptureSection({ scriptures }) {
           <div className="scripture-entry" key={id}>
             <h3>{reference}</h3>
             <p className="secondary-text scripture-label">{label}</p>
-            <p>{text}</p>
+            <p className="scripture-text">{text}</p>
           </div>
         ))}
       </section>

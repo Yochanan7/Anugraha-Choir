@@ -1,18 +1,19 @@
+import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton.jsx'
-import SongListItem from '../components/SongListItem.jsx'
-import { getChristmasSongs } from '../data/christmasSongs.js'
-import '../styles/category.css'
+import SearchableSongList from '../components/SearchableSongList.jsx'
+import { listChristmasSongs } from '../data/worshipCatalogue.js'
 
 export default function ChristmasPage() {
   return (
     <main className="reading-layout">
       <BackButton to="/">Back to Home</BackButton>
       <h1 tabIndex={-1}>Christmas Song</h1>
-      <ul className="song-list">
-        {getChristmasSongs().map(({ id, title }) => (
-          <SongListItem key={id} title={title} to={`/christmas/song/${id}`} />
-        ))}
-      </ul>
+      <Link className="control list-action" to="/songs/new?category=christmas">Add Song</Link>
+      <SearchableSongList
+        songs={listChristmasSongs()}
+        songPath={(id) => `/christmas/song/${id}`}
+        emptyMessage="No Christmas songs are available yet."
+      />
     </main>
   )
 }

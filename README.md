@@ -20,7 +20,7 @@ Choir members have internet access at home during the week and generally lack it
 - During online use, automatically cache the app and the choir catalogue, including each song's lyrics and related scripture. Members should be able to reopen the app, browse categories, and read cached songs and scripture at church without opening each song in advance.
 - Show when the local catalogue last synchronised successfully. Refresh it automatically when connectivity returns, and keep the previous readable copy if a refresh fails.
 
-Song creation and editing are online-only for the initial release. PWA installation, offline caching, synchronisation, and the editing interface are deferred beyond the current frontend phase. Keep the future design lightweight for 10–12 members on budget Android phones, with zero operating cost as the target.
+Shared song creation and editing will require connectivity in the first connected release. PWA installation, offline caching, synchronisation, and editing are deferred. The current Add Song form saves a demonstration copy in this browser or app installation only. Keep the future design lightweight for 10–12 members on budget Android phones, with zero operating cost as the target.
 
 ## Target devices and performance
 
@@ -32,6 +32,7 @@ Check production payload sizes with `npm run build`. For mobile performance chec
 
 - `/` opens the collection cards, `/saturday` opens the five Saturday categories, and `/christmas` opens the Nepali-alphabetised Christmas list.
 - Saturday category and song URLs remain `/category/:categorySlug` and `/category/:categorySlug/song/:songId`. Christmas songs use `/christmas/song/:songId`.
+- `/saturday/previous` lists demonstration sessions from newest to oldest. Each session stores a fixed Gregorian date and its own song IDs in `src/data/pastSaturdays.js` and has separate category and reading URLs.
 - Both date cards use the device clock in Asia/Kathmandu. They update at minute boundaries while visible and refresh when the app returns to the foreground. Calendar calculations run locally after the app loads.
 - The MIT-licensed, dependency-free [calendar converter](https://github.com/remotemerge/nepali-date-converter) uses Bikram Sambat month-length tables for BS 1975–2099 (AD 1918-04-13 to 2043-04-13). An unsupported date displays an unavailable message. `getWorshipDate` accepts a Gregorian `YYYY-MM-DD` override for a future scheduled worship session.
 
@@ -41,8 +42,18 @@ Run `npm ci` to install the locked dependencies, then `npm run dev` to start Vit
 
 Run `npm run lint` to check the source and `npm run build` to generate the production files in `dist/`.
 
+## Manual frontend checks
+
+1. Open Saturday Song → Chorus. In **Search songs**, type `ज्यो`, then `morning light`, then `xyz123`. Confirm the first two find बिहानको ज्योति and the third displays the empty result message. Try a partial title in Christmas Song and clear the search to check alphabetic order.
+2. Open any song and use **A−** and **A+**. Check that lyrics resize in 2 px steps from the 22 px default, stop at 16 px and 34 px, and keep the chosen size after a reload. Check **View Scripture** and **Hide Scripture**.
+3. In a fresh browser profile, check that the app follows the device's light or dark preference. Use the sun/moon button and reload to verify the explicit choice persists.
+4. Open Saturday Song → **Previous Saturdays**. Open both dated demonstration collections and compare their Chorus lists to the current Chorus list. Check that back links return to the same dated collection.
+5. Open **Add Song** in a Saturday category and in Christmas Song. Attempt to save with a blank field, then enter a title, category, multiline Nepali lyrics, Bible reference, and Nepali scripture text. Save and reload the corresponding list, then open the song and its scripture. Use **Cancel** on a separate entry and confirm it was discarded.
+
+Local songs are stored with `localStorage` on this browser origin or app installation. They are separate from archived demonstrations and are not shared across devices. Clearing site or app data also clears locally added songs and preferences.
+
 ## Browser tests
 
 With Vite running and Google Chrome installed, run `npm test`. The suite uses Node's built-in test runner and the test-only `playwright-core` dependency to drive installed Chrome. It does not download a separate browser. Set `ANUGRAHA_TEST_URL` if Vite uses an address other than `http://localhost:5173`.
 
-The suite covers the two collections, all 18 songs, Nepali sorting, deterministic calendar boundaries, in-page calendar updates while offline, direct URLs and browser history, scripture disclosure, keyboard focus, and layouts at 320, 375, 390, 440, 768, and 1440 px. A test supplies temporary browser-only fixtures for an empty category and a long song without scripture.
+The suite covers the built-in songs, search, reader font controls, theme persistence, archive isolation, local creation, deterministic calendar boundaries, in-page calendar updates while offline, direct URLs and browser history, scripture disclosure, keyboard focus, and layouts at 320, 375, 390, 440, 768, and 1440 px. A test supplies temporary browser-only fixtures for an empty category and a long song without scripture.

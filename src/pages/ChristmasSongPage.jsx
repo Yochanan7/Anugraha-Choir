@@ -1,11 +1,11 @@
 import { useParams } from 'react-router-dom'
 import SongReadingView from '../components/SongReadingView.jsx'
-import { getChristmasSong } from '../data/christmasSongs.js'
+import { listChristmasSongs } from '../data/worshipCatalogue.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
 export default function ChristmasSongPage() {
   const { songId } = useParams()
-  const song = getChristmasSong(songId)
+  const song = listChristmasSongs().find(({ id }) => id === songId)
   const backTo = '/christmas'
   const backLabel = 'Back to Christmas Song'
 

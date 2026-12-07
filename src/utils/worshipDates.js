@@ -37,7 +37,11 @@ export function getUpcomingSaturday(now) {
 }
 
 export function getWorshipDate(now, scheduledDate = getUpcomingSaturday(now)) {
-  // A future worship session can provide its own Gregorian YYYY-MM-DD date.
+  return formatWorshipDate(scheduledDate)
+}
+
+export function formatWorshipDate(scheduledDate) {
+  // Scheduled services and archives provide a Gregorian YYYY-MM-DD date.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate) ||
       scheduledDate < '1918-04-13' || scheduledDate > '2043-04-13') return null
 

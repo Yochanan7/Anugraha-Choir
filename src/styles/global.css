@@ -1,9 +1,29 @@
 :root {
+  color-scheme: light;
+  --surface: #fff;
+  --text: #111;
+  --muted: #686868;
+  --border: #d5d5d5;
+  --field-border: #767676;
+  --hover: #f6f6f6;
+  --pressed: #ededed;
+
   font-family: system-ui, "Noto Sans Devanagari", "Kohinoor Devanagari",
     "Nirmala UI", Mangal, sans-serif;
   line-height: 1.5;
-  color: #111;
-  background-color: #fff;
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #161616;
+  --text: #f2f2f2;
+  --muted: #bcbcbc;
+  --border: #505050;
+  --field-border: #929292;
+  --hover: #262626;
+  --pressed: #303030;
 }
 
 * {
@@ -14,8 +34,9 @@ body {
   margin: 0;
 }
 
-button {
+button, input, select, textarea {
   font: inherit;
+  color: inherit;
 }
 
 .reading-layout {
@@ -34,8 +55,8 @@ button {
   text-underline-offset: 0.2em;
 }
 
-:where(a, button):focus-visible {
-  outline: 2px solid #111;
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -55,9 +76,83 @@ main {
 }
 
 .secondary-text {
-  color: #686868;
+  color: var(--muted);
 }
 
 main h1[tabindex="-1"]:focus {
   outline: none;
+}
+
+.app-header {
+  display: flex;
+  justify-content: flex-end;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: 0.5rem 1.5rem 0;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-block-size: max(48px, 3rem);
+  min-inline-size: 48px;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.icon-control {
+  padding-inline: 0.5rem;
+}
+
+@media (hover: hover) {
+  .control:enabled:hover,
+  a.control:hover {
+    background-color: var(--hover);
+  }
+}
+
+.control:active {
+  background-color: var(--pressed);
+}
+
+.control:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+
+input, select, textarea {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.collection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.list-action {
+  margin-block-end: 1rem;
 }

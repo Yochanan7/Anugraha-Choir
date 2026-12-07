@@ -7,6 +7,7 @@ const songs = [
     id: 'bihan-ko-jyoti',
     categorySlug: 'chorus',
     title: 'बिहानको ज्योति',
+    englishTitle: 'Morning Light',
     lyrics: [
       'बिहानको उज्यालोमा नयाँ दिन खुल्छ\nतपाईंको दयाले मन फेरि उठ्छ',
       'हाम्रा स्वरहरू एउटै गीतमा मिलून्\nयो सानो धन्यवाद तपाईंमा पुगून्',
@@ -24,6 +25,7 @@ const songs = [
     id: 'eutai-swar',
     categorySlug: 'chorus',
     title: 'एउटै स्वर',
+    englishTitle: 'One Voice',
     lyrics: [
       'फरक स्वर लिएर हामी भेला भयौँ\nतपाईंको प्रेममा एउटै गीत बन्यौँ',
       'मेरो स्वर थाक्दा साथीले सम्हालोस्\nहाम्रो गीतले सबैलाई ठाउँ दिओस्',

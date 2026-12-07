@@ -5,7 +5,6 @@
 }
 
 .lyrics {
-  font-size: clamp(1.125rem, 3vw, 1.375rem);
   line-height: 1.85;
 }
 
@@ -22,34 +21,10 @@
   margin-block-start: 2rem;
 }
 
-.scripture-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-block-size: max(48px, 3rem);
-  padding: 0.625rem 1rem;
-  border: 1px solid #d5d5d5;
-  border-radius: 0.75rem;
-  background-color: #fff;
-  color: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .scripture-toggle:hover {
-    background-color: #f6f6f6;
-  }
-}
-
-.scripture-toggle:active {
-  background-color: #ededed;
-}
-
 .scripture-panel {
   margin-block-start: 1.5rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid #d5d5d5;
+  border-block-start: 1px solid var(--border);
   font-size: 1.125rem;
   line-height: 1.8;
 }
@@ -74,4 +49,21 @@
 
 .scripture-label {
   font-size: 0.9375rem;
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lyrics-controls {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.scripture-text {
+  white-space: pre-line;
 }

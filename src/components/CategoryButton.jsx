@@ -1,7 +1,9 @@
-export default function CategoryButton({ children }) {
+import { Link } from 'react-router-dom'
+
+export default function CategoryButton({ to, children }) {
   return (
-    <button className="category-button" type="button">
+    <Link className="category-button" to={to}>
       {children}
-    </button>
+    </Link>
   )
 }

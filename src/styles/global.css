@@ -17,3 +17,24 @@ body {
 button {
   font: inherit;
 }
+
+.reading-layout {
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.5rem 3rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}

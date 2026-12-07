@@ -9,7 +9,7 @@ export default function HomePage() {
       <ul className="category-list">
         {categories.map(({ slug, label }) => (
           <li key={slug}>
-            <CategoryButton>{label}</CategoryButton>
+            <CategoryButton to={`/category/${slug}`}>{label}</CategoryButton>
           </li>
         ))}
       </ul>

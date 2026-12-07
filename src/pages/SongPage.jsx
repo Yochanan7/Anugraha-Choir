@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton.jsx'
+import ScriptureSection from '../components/ScriptureSection.jsx'
 import { categories } from '../data/categories.js'
 import { getSongById } from '../data/songs.js'
 import NotFoundPage from './NotFoundPage.jsx'
@@ -30,6 +31,7 @@ export default function SongPage() {
           {song.lyrics.map((stanza, index) => <p key={index}>{stanza}</p>)}
         </div>
       </article>
+      <ScriptureSection key={song.id} scriptures={song.scriptures} />
     </main>
   )
 }

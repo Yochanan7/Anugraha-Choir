@@ -28,7 +28,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-block-size: 2.75rem;
+  min-block-size: max(48px, 3rem);
   color: inherit;
   font-weight: 600;
   text-underline-offset: 0.2em;

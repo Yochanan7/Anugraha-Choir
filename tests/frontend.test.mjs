@@ -27,6 +27,13 @@ async function assertNoHorizontalOverflow(page) {
   assert.ok(scrollWidth <= width, `Horizontal overflow at ${width}px on ${page.url()}`)
 }
 
+async function assertTouchTargets(page) {
+  for (const control of await page.locator('main a, main button').all()) {
+    const box = await control.boundingBox()
+    assert.ok(box?.width >= 48 && box?.height >= 48, `Touch target below 48px on ${page.url()}`)
+  }
+}
+
 test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => {
   const browser = await chromium.launch({ channel: 'chrome' })
   suite.after(() => browser.close())
@@ -175,20 +182,22 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
         await page.goto('/')
         await heading(page, 'Anugraha Choir')
         await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
         await page.keyboard.press('Tab')
         const focused = page.locator('a:focus-visible')
         assert.equal(await focused.textContent(), 'Chorus')
         assert.equal(await focused.evaluate((link) => globalThis.getComputedStyle(link).outlineStyle), 'solid')
-        assert.ok((await focused.boundingBox()).height >= 44)
 
         await page.keyboard.press('Enter')
         await heading(page, 'Chorus')
         assert.equal(await page.locator(':focus').textContent(), 'Chorus')
         await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
 
         await page.getByRole('link', { name: 'बिहानको ज्योति' }).click()
         await heading(page, 'बिहानको ज्योति')
         await assertNoHorizontalOverflow(page)
+        await assertTouchTargets(page)
         const stanza = page.locator('.lyrics p').first()
         assert.equal(await stanza.evaluate((element) => globalThis.getComputedStyle(element).whiteSpace), 'pre-line')
         await page.getByRole('button', { name: 'View Scripture' }).click()

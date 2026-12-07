@@ -2,6 +2,32 @@
 
 A React and Vite frontend for Anugraha Choir. The home screen links to five choir categories. Each category contains three temporary demonstration songs with original illustrative Nepali lyrics. The sample catalogue lives in `src/data/songs.js`. Each song includes a related passage with a labelled illustrative Nepali paraphrase. These paraphrases are for demonstration and are not verified NNRV quotations.
 
+## Architecture and operating scope
+
+Anugraha Choir is a private, non-commercial ministry application for 10–12 choir members. The target operating cost is zero. Keep the frontend lightweight and maintainable with React, Vite, plain CSS, and a small dependency set. Avoid paid services, commercial dependencies, and infrastructure intended for larger deployments.
+
+- Keep catalogue data access in `src/data/` and separate from the reading views. Preserve stable category slugs and song IDs so a future free-tier database can supply the same catalogue fields and links.
+- Keep the production build static. When hosting is approved, require HTTPS and an SPA fallback to `index.html` so direct category and song links work. Confirm the free tier and access controls for the private choir before publishing.
+- Preserve stable song URLs and keep lyrics and scripture usable as standalone text so a future PWA can install and offer saved songs for offline reading.
+
+Hosting, database integration, and authentication are deferred pending Product Owner approval.
+
+## Future offline reading and synchronisation
+
+Choir members have internet access at home during the week and generally lack it at church on Saturdays. The first release with offline support should cover this workflow.
+
+- Provide online song creation and editing. Propagate changes to connected choir members in near real time.
+- During online use, automatically cache the app and the choir catalogue, including each song's lyrics and related scripture. Members should be able to reopen the app, browse categories, and read cached songs and scripture at church without opening each song in advance.
+- Show when the local catalogue last synchronised successfully. Refresh it automatically when connectivity returns, and keep the previous readable copy if a refresh fails.
+
+Song creation and editing are online-only for the initial release. PWA installation, offline caching, synchronisation, and the editing interface are deferred beyond the current frontend phase. Keep the future design lightweight for 10–12 members on budget Android phones, with zero operating cost as the target.
+
+## Target devices and performance
+
+Prioritise Chrome on budget and mid-range Android phones with 4 GB RAM (approximately NPR 20,000–60,000), starting at a 320 CSS px viewport. Keep the initial compressed download below 500 KB, visible controls at least 48 × 48 CSS px, and long lyrics in the natural document flow. Use system fonts with Devanagari fallbacks and avoid external font requests, heavy media, animations, and background work.
+
+Check production payload sizes with `npm run build`. For mobile performance checks, use Chrome with an Android viewport, a cold cache, network throttling, and CPU slowdown. Desktop emulation does not measure memory use or scrolling performance on a 4 GB Android phone.
+
 ## Local development
 
 Run `npm ci` to install the locked dependencies, then `npm run dev` to start Vite.

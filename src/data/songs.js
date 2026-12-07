@@ -140,3 +140,7 @@ const songs = [
 export function getSongsByCategory(categorySlug) {
   return songs.filter((song) => song.categorySlug === categorySlug)
 }
+
+export function getSongById(categorySlug, songId) {
+  return songs.find((song) => song.categorySlug === categorySlug && song.id === songId)
+}

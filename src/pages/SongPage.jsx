@@ -26,7 +26,7 @@ export default function SongPage() {
     <main className="reading-layout">
       <BackButton to={categoryPath}>{backLabel}</BackButton>
       <article lang="ne">
-        <h1 className="song-title">{song.title}</h1>
+        <h1 tabIndex={-1} className="song-title">{song.title}</h1>
         <div className="lyrics">
           {song.lyrics.map((stanza, index) => <p key={index}>{stanza}</p>)}
         </div>

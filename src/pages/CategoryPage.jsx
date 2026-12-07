@@ -17,7 +17,7 @@ export default function CategoryPage() {
   return (
     <main className="reading-layout">
       <BackButton to="/">Back to Home</BackButton>
-      <h1>{category.label}</h1>
+      <h1 tabIndex={-1}>{category.label}</h1>
       {songs.length ? (
         <ul className="song-list">
           {songs.map((song) => <SongListItem key={song.id} song={song} />)}

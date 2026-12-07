@@ -8,7 +8,7 @@ export default function NotFoundPage({
   return (
     <main className="reading-layout">
       <BackButton to={backTo}>{backLabel}</BackButton>
-      <h1>Page not found</h1>
+      <h1 tabIndex={-1}>Page not found</h1>
       <p>{message}</p>
     </main>
   )

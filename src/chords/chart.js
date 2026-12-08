@@ -1,4 +1,4 @@
-import { readLocalStorage, writeLocalStorage } from '../data/localStorage.js'
+import { readLocalStorage, removeLocalStorage, writeLocalStorage } from '../data/localStorage.js'
 
 let segmenter
 const keyPrefix = 'anugraha-choir.chords.v1:'
@@ -75,7 +75,11 @@ export function loadChart(song) {
   if (!song.id) return fitChart(song.lyrics, base)
   try {
     const stored = JSON.parse(readLocalStorage(keyPrefix + song.id))
-    if (Array.isArray(stored?.entries)) return fitChart(song.lyrics, stored)
+    if (Array.isArray(stored?.entries) && stored.revision === song.chartRevision) {
+      return fitChart(song.lyrics, {
+        originalKey: stored.originalKey, semitones: stored.semitones, entries: stored.entries,
+      })
+    }
   } catch {
     // The reviewed import is still available if the local chart cannot be read.
   }
@@ -97,6 +101,10 @@ export function fitChart(lyrics, chart) {
   }
 }
 
-export function saveChart(songId, chart) {
-  return writeLocalStorage(keyPrefix + songId, JSON.stringify(chart))
+export function saveChart(song, chart) {
+  return writeLocalStorage(keyPrefix + song.id, JSON.stringify({ ...chart, revision: song.chartRevision }))
+}
+
+export function removeChart(songId) {
+  removeLocalStorage(keyPrefix + songId)
 }

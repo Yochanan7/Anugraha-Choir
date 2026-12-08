@@ -14,3 +14,11 @@ export function writeLocalStorage(key, value) {
     return false
   }
 }
+
+export function removeLocalStorage(key) {
+  try {
+    globalThis.localStorage.removeItem(key)
+  } catch {
+    // A stale chart cannot be opened after its song is removed.
+  }
+}

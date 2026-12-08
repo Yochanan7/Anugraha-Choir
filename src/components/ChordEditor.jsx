@@ -25,7 +25,7 @@ export default function ChordEditor({ song, fontSize, onDraftChange }) {
   function persist(next) {
     setChart(next)
     if (onDraftChange) onDraftChange(next)
-    else setStorageError(!saveChart(song.id, next))
+    else setStorageError(!saveChart(song, next))
   }
 
   function change(next) {

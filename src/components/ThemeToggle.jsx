@@ -31,10 +31,8 @@ export default function ThemeToggle() {
   }
 
   return (
-    <header className="app-header">
-      <button className="control icon-control" type="button" aria-label="Dark mode" aria-pressed={dark} onClick={toggleTheme}>
-        {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
-      </button>
-    </header>
+    <button className="control icon-control" type="button" aria-label="Dark mode" aria-pressed={dark} onClick={toggleTheme}>
+      {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+    </button>
   )
 }

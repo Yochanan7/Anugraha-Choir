@@ -42,7 +42,7 @@ test('Chrome aligns editable chords at grapheme anchors for touch, mouse, wraps 
     const base = process.env.ANUGRAHA_TEST_URL ?? 'http://localhost:5173'
     await page.goto(base + '/category/chorus/song/bihan-ko-jyoti')
     const originalLyrics = await page.locator('.lyrics').textContent()
-    await page.getByRole('button', { name: 'Edit chords', exact: true }).click()
+    await page.getByRole('button', { name: 'Add Chords', exact: true }).click()
     const field = page.getByLabel('Original chord symbol')
     await field.fill('C/E')
     await page.getByRole('button', { name: 'Add chord', exact: true }).click()

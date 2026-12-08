@@ -275,6 +275,8 @@ test('Anugraha Choir frontend in Chrome', { timeout: 90_000 }, async (suite) => 
         await assertNoHorizontalOverflow(page)
         await assertTouchTargets(page)
         await page.keyboard.press('Tab')
+        assert.equal(await page.locator(':focus').getAttribute('aria-label'), 'Song library menu')
+        await page.keyboard.press('Tab')
         assert.equal(await page.locator(':focus').getAttribute('aria-label'), 'Dark mode')
         await page.keyboard.press('Tab')
         const focused = page.locator('a:focus-visible')

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { readLocalStorage, writeLocalStorage } from '../data/localStorage.js'
+import { loadChart } from '../chords/chart.js'
 import BackButton from './BackButton.jsx'
 import ScriptureSection from './ScriptureSection.jsx'
 import '../styles/song.css'
@@ -16,7 +17,7 @@ export default function SongReadingView(props) {
   return <SongReader key={props.song.id} {...props} />
 }
 
-function SongReader({ song, backTo, backLabel }) {
+function SongReader({ song, backTo, backLabel, actions }) {
   const [editingChords, setEditingChords] = useState(false)
   const [fontSize, setFontSize] = useState(() => {
     const stored = Number(readLocalStorage(fontSizeKey))
@@ -39,8 +40,9 @@ function SongReader({ song, backTo, backLabel }) {
         </div>
       </div>
       <h1 tabIndex={-1} className="song-title" lang="ne">{song.title}</h1>
+      {actions}
       <button className="control chord-mode-toggle" type="button" onClick={() => setEditingChords(!editingChords)}>
-        {editingChords ? 'Exit chord editing' : 'Edit chords'}
+        {editingChords ? 'Exit chord editing' : loadChart(song).entries.length ? 'Edit chords' : 'Add Chords'}
       </button>
       {editingChords ? (
         <Suspense fallback={<p role="status">Opening chord editor…</p>}>

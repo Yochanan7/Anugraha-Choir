@@ -167,22 +167,34 @@ test('production screenshot import in Chrome', { timeout: 110_000 }, async (suit
 
       const reviewed = 'Am        G        C\nमेरो मनमा शान्ति छ\n\nD         F        Em\nसच्याइएको गीत'
       await page.getByLabel('Reviewed text').fill(reviewed)
+      assert.equal(await page.getByRole('checkbox', { name: 'Keep every line as lyrics' }).isChecked(), true)
+      await page.getByRole('checkbox', { name: 'Keep every line as lyrics' }).uncheck()
       await page.getByRole('button', { name: 'Use Reviewed Text' }).click()
       assert.equal(await page.getByLabel('Nepali lyrics').inputValue(), 'मेरो मनमा शान्ति छ\n\nसच्याइएको गीत')
       assert.equal(await page.getByLabel('Bible scripture reference').inputValue(), '')
       const storageKey = 'anugraha-choir.local-songs.v1'
       assert.equal(await page.evaluate((key) => globalThis.localStorage.getItem(key), storageKey), null)
+      await page.getByRole('button', { name: 'Edit imported chords' }).click()
+      await page.getByRole('button', { name: 'Edit chord Am', exact: true }).click()
+      await page.getByLabel('Original chord symbol').fill('Am/G')
+      await page.getByRole('button', { name: 'Update chord' }).click()
+      await page.getByRole('button', { name: 'Done editing chords' }).click()
       await page.getByLabel('Song title').fill('सच्याइएको गीत')
       await page.getByRole('button', { name: 'Save', exact: true }).click()
       const link = page.getByRole('link', { name: 'सच्याइएको गीत' })
       savedPath = await link.getAttribute('href')
       const [saved] = await page.evaluate((key) => JSON.parse(globalThis.localStorage.getItem(key)), storageKey)
       assert.deepEqual(saved.scriptures, [])
+      assert.equal(saved.chordChart.entries[0].symbol, 'Am/G')
       assert.equal(saved.score.sourceText, reviewed)
       assert.deepEqual(saved.score.chordLines.map(({ line, chords }) => [line, chords]), [
         [1, [{ column: 1, symbol: 'Am' }, { column: 11, symbol: 'G' }, { column: 20, symbol: 'C' }]],
         [4, [{ column: 1, symbol: 'D' }, { column: 11, symbol: 'F' }, { column: 20, symbol: 'Em' }]],
       ])
+      await link.click()
+      await page.getByRole('button', { name: 'Edit chords', exact: true }).click()
+      await page.getByRole('button', { name: 'Transpose up one semitone' }).click()
+      await page.getByRole('button', { name: 'Edit chord A#m/G#', exact: true }).waitFor()
       const uncachedRequests = requests.slice(requestCount).filter((path) => path !== '/test-installed-assets.js')
       assert.deepEqual(uncachedRequests, [], 'Offline OCR must not fetch app or model assets from the server.')
     } finally {
@@ -200,6 +212,10 @@ test('production screenshot import in Chrome', { timeout: 110_000 }, async (suit
       await page.getByRole('heading', { name: 'सच्याइएको गीत' }).waitFor()
       assert.equal(await page.locator('.lyrics').textContent(), 'मेरो मनमा शान्ति छ\n\nसच्याइएको गीत')
       assert.equal(await page.getByRole('button', { name: 'View Scripture' }).count(), 0)
+      await page.getByRole('button', { name: 'Edit chords', exact: true }).click()
+      await page.getByRole('button', { name: 'Edit chord A#m/G#', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Reset transposition' }).click()
+      await page.getByRole('button', { name: 'Edit chord Am/G', exact: true }).waitFor()
     } finally {
       await context.close()
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import ScreenshotImport from '../components/ScreenshotImport.jsx'
 import { categories } from '../data/categories.js'
@@ -6,6 +6,7 @@ import { saveLocalSong } from '../data/localSongs.js'
 import '../styles/form.css'
 
 const christmas = 'christmas'
+const ChordEditor = lazy(() => import('../components/ChordEditor.jsx'))
 
 function isSaturdayCategory(value) {
   return categories.some(({ slug }) => slug === value)
@@ -31,12 +32,15 @@ export default function AddSongPage() {
   const [error, setError] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const [score, setScore] = useState(null)
+  const [draftChart, setDraftChart] = useState(null)
+  const [editingChords, setEditingChords] = useState(false)
   const [lyrics, setLyrics] = useState('')
   const navigate = useNavigate()
 
   function useTranscription({ lyrics: reviewedLyrics, ...reviewedScore }) {
     setLyrics(reviewedLyrics)
     setScore(reviewedScore)
+    setDraftChart(null)
     setImportOpen(false)
     setError('')
   }
@@ -70,6 +74,7 @@ export default function AddSongPage() {
     const saved = saveLocalSong({
       ...song,
       score,
+      chordChart: draftChart,
       collection: isChristmas ? christmas : 'saturday',
       categorySlug: isChristmas ? null : category,
     })
@@ -87,13 +92,23 @@ export default function AddSongPage() {
       <h1 tabIndex={-1}>Add Song</h1>
       <p className="secondary-text">Songs saved here stay on this device and are not shared with other members.</p>
 
-      {importOpen ? (
+      {editingChords ? (
+        <>
+          <button type="button" className="control list-action" onClick={() => setEditingChords(false)}>Done editing chords</button>
+          <Suspense fallback={<p role="status">Opening chord editor…</p>}>
+            <ChordEditor song={{ lyrics: [lyrics], score, chordChart: draftChart }} fontSize={22} onDraftChange={setDraftChart} />
+          </Suspense>
+        </>
+      ) : importOpen ? (
         <ScreenshotImport onUse={useTranscription} onClose={() => setImportOpen(false)} />
       ) : (
-        <button type="button" className="control list-action" onClick={() => setImportOpen(true)}>Import Screenshot</button>
+        <div className="collection-actions list-action">
+          <button type="button" className="control" onClick={() => setImportOpen(true)}>Import Screenshot</button>
+          {score && <button type="button" className="control" onClick={() => setEditingChords(true)}>Edit imported chords</button>}
+        </div>
       )}
 
-      <form className="song-form" onSubmit={save} hidden={importOpen}>
+      <form className="song-form" onSubmit={save} hidden={importOpen || editingChords}>
         <label>
           Song title
           <input name="title" required />

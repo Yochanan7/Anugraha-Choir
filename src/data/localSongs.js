@@ -1,4 +1,5 @@
 import { readLocalStorage, writeLocalStorage } from './localStorage.js'
+import { fitChart, seedChart } from '../chords/chart.js'
 
 const catalogueKey = 'anugraha-choir.local-songs.v1'
 
@@ -20,7 +21,7 @@ export function getLocalSongs(collection, categorySlug = null) {
   )
 }
 
-export function saveLocalSong({ collection, categorySlug, title, lyrics, reference, scripture, score }) {
+export function saveLocalSong({ collection, categorySlug, title, lyrics, reference, scripture, score, chordChart }) {
   const songs = readSongs()
   if (!songs) return false
 
@@ -35,6 +36,7 @@ export function saveLocalSong({ collection, categorySlug, title, lyrics, referen
       ? [{ id: `${id}-scripture`, reference, text: scripture, label: 'स्थानीय रूपमा थपिएको पाठ' }]
       : [],
     ...(score && { score }),
+    ...(score && { chordChart: chordChart ? fitChart([lyrics], chordChart) : seedChart({ lyrics: [lyrics], score }) }),
   }
   return writeLocalStorage(catalogueKey, JSON.stringify([...songs, song]))
 }

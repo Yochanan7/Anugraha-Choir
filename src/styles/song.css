@@ -67,3 +67,7 @@
 .scripture-text {
   white-space: pre-line;
 }
+
+.chord-mode-toggle {
+  margin-block-end: 1rem;
+}

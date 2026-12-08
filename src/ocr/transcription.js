@@ -1,17 +1,16 @@
-// Match likely chord symbols, retaining the reviewed line and column for future use.
-const chordSymbol = /^[A-G][#b♯♭]?(?:(?:maj|min|dim|aug|sus|add|m|M|°|ø|Δ)?\d{0,2})(?:sus[24]|add\d{1,2}|[#b♯♭]\d{1,2})?(?:\/[A-G][#b♯♭]?)?$/
+import { parseChord } from '../chords/notation.js'
 
-export function splitTranscription(text) {
+export function splitTranscription(text, keepAllLines = false) {
   const sourceText = text.replace(/\r\n?/g, '\n')
   const lyrics = []
   const chordLines = []
 
   for (const [index, line] of sourceText.split('\n').entries()) {
     const tokens = [...line.matchAll(/\[[^\]\s]+\]|\([^()\s]+\)|[^\s|[\]()]+/g)]
-    const candidates = tokens.filter(([token]) => chordSymbol.test(token.replace(/^[[(]|[\])]$/g, '')))
-    const chordOnly = candidates.length > 0 && candidates.length === tokens.length
+    const candidates = tokens.filter(([token]) => parseChord(token.replace(/^[[(]|[\])]$/g, '')))
+    const chordOnly = candidates.length > 1 && candidates.length === tokens.length
     const nepaliLine = /\p{Script=Devanagari}/u.test(line)
-    const matches = candidates.filter(([token]) => chordOnly || nepaliLine || /^[[(]/.test(token))
+    const matches = candidates.filter(([token]) => chordOnly || nepaliLine || tokens.length === 1 || /^[[(]/.test(token))
 
     if (matches.length > 0) {
       chordLines.push({
@@ -24,14 +23,8 @@ export function splitTranscription(text) {
       })
     }
 
-    if (!chordOnly) {
-      let lyricLine = line
-      for (const { 0: token, index: offset } of matches.reverse()) {
-        lyricLine = lyricLine.slice(0, offset) + lyricLine.slice(offset + token.length)
-      }
-      lyrics.push(matches.length ? lyricLine.trim().replace(/[ \t]{2,}/g, ' ') : lyricLine)
-    }
+    // An inline chord guess must never remove part of a lyric line.
+    if (!chordOnly || keepAllLines) lyrics.push(line)
   }
-
   return { lyrics: lyrics.join('\n').trim(), sourceText, chordLines }
 }

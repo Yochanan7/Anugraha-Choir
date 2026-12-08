@@ -6,13 +6,15 @@ import { checkScreenshot } from '../src/ocr/screenshot.js'
 test('transcription keeps edited lyric breaks and records chords at reviewed lines and columns', () => {
   const source = '  Am     G/B | C#m7\r\nमेरो [D] मनमा शान्ति छ\r\n\r\nA song of hope\r\n[F♯m7] आज हामी गाउँछौँ'
   const { lyrics, sourceText, chordLines } = splitTranscription(source)
-  assert.equal(lyrics, 'मेरो मनमा शान्ति छ\n\nA song of hope\nआज हामी गाउँछौँ')
+  assert.equal(lyrics, 'मेरो [D] मनमा शान्ति छ\n\nA song of hope\n[F♯m7] आज हामी गाउँछौँ')
   assert.equal(sourceText, source.replaceAll('\r\n', '\n'))
   assert.deepEqual(chordLines.map(({ line, chords }) => [line, chords]), [
     [1, [{ symbol: 'Am', column: 3 }, { symbol: 'G/B', column: 10 }, { symbol: 'C#m7', column: 16 }]],
     [2, [{ symbol: 'D', column: 6 }]],
     [5, [{ symbol: 'F♯m7', column: 1 }]],
   ])
+  assert.equal(splitTranscription(source, true).lyrics, source.replaceAll('\r\n', '\n').trim())
+  assert.equal(splitTranscription('A\nAm\nमेरो A मन').lyrics, 'A\nAm\nमेरो A मन')
 })
 
 test('file signatures are checked independently of filenames and MIME types', async () => {

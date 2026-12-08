@@ -4,6 +4,7 @@ import { splitTranscription } from '../ocr/transcription.js'
 
 export default function ScreenshotImport({ onUse, onClose }) {
   const [selection, setSelection] = useState(null)
+  const [keepAllLines, setKeepAllLines] = useState(true)
   const [reading, setReading] = useState(false)
   const [progress, setProgress] = useState(null)
   const [transcription, setTranscription] = useState(null)
@@ -80,7 +81,7 @@ export default function ScreenshotImport({ onUse, onClose }) {
   }
 
   function useText() {
-    const reviewed = splitTranscription(transcription)
+    const reviewed = splitTranscription(transcription, keepAllLines)
     if (!reviewed.lyrics) {
       setError('Add at least one lyric line to the reviewed text before continuing.')
       return
@@ -119,7 +120,15 @@ export default function ScreenshotImport({ onUse, onClose }) {
           <textarea spellCheck={false} value={transcription} onChange={(event) => setTranscription(event.target.value)} rows={9} disabled={reading} />
         </label>
       )}
-      {transcription !== null && <p className="secondary-text">Correct the lyrics and chords before continuing. This text will replace the form’s lyrics.</p>}
+      {transcription !== null && (
+        <>
+          <p className="secondary-text">Mixed lines stay intact. Lines containing only multiple likely chords are set aside unless you keep them as lyrics.</p>
+          <label className="keep-ocr-lines">
+            <input type="checkbox" checked={keepAllLines} onChange={(event) => setKeepAllLines(event.target.checked)} />
+            Keep every line as lyrics
+          </label>
+        </>
+      )}
       <div className="collection-actions">
         {selection && !reading && (
           <button className="control" type="button" onClick={recognize}>

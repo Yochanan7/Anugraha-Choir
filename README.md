@@ -54,6 +54,14 @@ Local songs are stored with `localStorage` on this browser origin or app install
 
 ## Browser tests
 
-With Vite running and Google Chrome installed, run `npm test`. The suite uses Node's built-in test runner and the test-only `playwright-core` dependency to drive installed Chrome. It does not download a separate browser. Set `ANUGRAHA_TEST_URL` if Vite uses an address other than `http://localhost:5173`.
+With Vite running and Google Chrome installed, run `npm run build` before `npm test`. The test runner uses `playwright-core` to drive installed Chrome and uses the production `dist/` for OCR checks. Set `ANUGRAHA_TEST_URL` if the Vite development server uses an address other than `http://localhost:5173`.
 
 The suite covers the built-in songs, search, reader font controls, theme persistence, archive isolation, local creation, deterministic calendar boundaries, in-page calendar updates while offline, direct URLs and browser history, scripture disclosure, keyboard focus, and layouts at 320, 375, 390, 440, 768, and 1440 px. A test supplies temporary browser-only fixtures for an empty category and a long song without scripture.
+
+## Screenshot-to-song import
+
+Open **Add Song → Import Screenshot** and choose a PNG, JPEG, or WebP up to 15 MB. Select **Recognise Text**, review the result line by line, and correct lyrics and likely chord symbols before choosing **Use Reviewed Text**. Fill in the title and category, check the lyrics, and select **Save**. Scripture is optional for imports. If provided, enter both the reference and the text.
+
+Use **Stop Recognition** to stop the current scan, **Retry Recognition** to scan the same image again, or **Cancel Import** to return to the existing draft. Recognition and form review never save automatically. The image stays on the device and is discarded when the import closes. The saved song retains the reviewed transcription and likely chords with line and column references into that transcription. The lyrics view remains lyrics-focused, and language recognition and chord spacing should be checked against the preview.
+
+Tesseract.js 7 runs locally in a lazy-loaded worker. The Vite build includes the worker, the LSTM WebAssembly core variants, and the compressed English and Nepali models. The models are from [Tesseract tessdata_fast 4.1.0](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0) under the Apache 2.0 licence. The distribution includes the OCR licences and loads one WebAssembly variant per recognition. The assets are included in `dist/` for Capacitor packaging. Desktop browser tests use a test-only installed-asset cache with networking disabled. The normal hosted web app still requires the host to load files that are unavailable locally.

@@ -20,7 +20,7 @@ export function getLocalSongs(collection, categorySlug = null) {
   )
 }
 
-export function saveLocalSong({ collection, categorySlug, title, lyrics, reference, scripture }) {
+export function saveLocalSong({ collection, categorySlug, title, lyrics, reference, scripture, score }) {
   const songs = readSongs()
   if (!songs) return false
 
@@ -31,7 +31,10 @@ export function saveLocalSong({ collection, categorySlug, title, lyrics, referen
     categorySlug,
     title,
     lyrics: [lyrics],
-    scriptures: [{ id: `${id}-scripture`, reference, text: scripture, label: 'स्थानीय रूपमा थपिएको पाठ' }],
+    scriptures: reference && scripture
+      ? [{ id: `${id}-scripture`, reference, text: scripture, label: 'स्थानीय रूपमा थपिएको पाठ' }]
+      : [],
+    ...(score && { score }),
   }
   return writeLocalStorage(catalogueKey, JSON.stringify([...songs, song]))
 }

@@ -21,3 +21,45 @@
 .song-form [role="alert"] {
   margin: 0;
 }
+
+.song-form[hidden] {
+  display: none;
+}
+
+.screenshot-import {
+  display: grid;
+  gap: 1rem;
+}
+
+.screenshot-import h2,
+.screenshot-import p {
+  margin: 0;
+}
+
+.screenshot-import label,
+.recognition-progress {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.screenshot-import input,
+.screenshot-import textarea {
+  min-inline-size: 0;
+}
+
+.screenshot-import textarea {
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+}
+
+.screenshot-preview {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 22rem;
+  object-fit: contain;
+}
+
+.recognition-progress progress {
+  inline-size: 100%;
+  accent-color: var(--text);
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import ScreenshotImport from '../components/ScreenshotImport.jsx'
 import { categories } from '../data/categories.js'
 import { saveLocalSong } from '../data/localSongs.js'
 import '../styles/form.css'
@@ -28,14 +29,27 @@ export default function AddSongPage() {
   const requested = params.get('category')
   const preselected = requested === christmas || isSaturdayCategory(requested) ? requested : ''
   const [error, setError] = useState('')
+  const [importOpen, setImportOpen] = useState(false)
+  const [score, setScore] = useState(null)
+  const [lyrics, setLyrics] = useState('')
   const navigate = useNavigate()
+
+  function useTranscription({ lyrics: reviewedLyrics, ...reviewedScore }) {
+    setLyrics(reviewedLyrics)
+    setScore(reviewedScore)
+    setImportOpen(false)
+    setError('')
+  }
 
   function save(event) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
     const values = Object.fromEntries(fields.map(([name]) => [name, String(data.get(name) ?? '').trim()]))
-    const missing = fields.find(([name]) => !values[name])
+    const scriptureRequired = !score || values.reference || values.scripture
+    const missing = fields.find(([name]) =>
+      !values[name] && (scriptureRequired || (name !== 'reference' && name !== 'scripture')),
+    )
 
     if (missing) {
       const [name, label] = missing
@@ -55,6 +69,7 @@ export default function AddSongPage() {
 
     const saved = saveLocalSong({
       ...song,
+      score,
       collection: isChristmas ? christmas : 'saturday',
       categorySlug: isChristmas ? null : category,
     })
@@ -72,7 +87,13 @@ export default function AddSongPage() {
       <h1 tabIndex={-1}>Add Song</h1>
       <p className="secondary-text">Songs saved here stay on this device and are not shared with other members.</p>
 
-      <form className="song-form" onSubmit={save}>
+      {importOpen ? (
+        <ScreenshotImport onUse={useTranscription} onClose={() => setImportOpen(false)} />
+      ) : (
+        <button type="button" className="control list-action" onClick={() => setImportOpen(true)}>Import Screenshot</button>
+      )}
+
+      <form className="song-form" onSubmit={save} hidden={importOpen}>
         <label>
           Song title
           <input name="title" required />
@@ -89,15 +110,16 @@ export default function AddSongPage() {
         </div>
         <label>
           Nepali lyrics
-          <textarea name="lyrics" lang="ne" rows={6} required />
+          <textarea name="lyrics" lang="ne" rows={6} value={lyrics} onChange={(event) => setLyrics(event.target.value)} required />
         </label>
+        {score && <p className="secondary-text">Scripture is optional for this import. Enter both the reference and text if available.</p>}
         <label>
           Bible scripture reference
-          <input name="reference" required />
+          <input name="reference" required={!score} />
         </label>
         <label>
           Related Nepali scripture text
-          <textarea name="scripture" lang="ne" rows={4} required />
+          <textarea name="scripture" lang="ne" rows={4} required={!score} />
         </label>
         {error && <p role="alert">{error}</p>}
         <div className="collection-actions">

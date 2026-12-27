@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "songs_edits": {
+      ".read": true,
+      ".write": true
+    },
+    "songs_status": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

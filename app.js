@@ -30,8 +30,8 @@
   };
   const FLAT_KEYS = new Set(); // Always prefer sharp spellings (C#, D#, F#, G#, A#) when transposing
   const FONT_STACK = `"Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, sans-serif`;
-  const LYRIC_FONT_PX = 17;
-  const CHORD_FONT_PX = 14;
+  const LYRIC_FONT_PX = 16.5;
+  const CHORD_FONT_PX = 13.5;
   const EDITOR_FONT_PX = 16.5;
 
   const CHORD_TOKEN_RE =
@@ -248,6 +248,77 @@
     } catch {
       // Ignore offline delete error
     }
+  }
+
+  // Autosuggest previously saved artist names (only active in artist mode)
+  let _artistDlSeq = 0;
+  function attachArtistSuggestions(input) {
+    const dl = document.createElement("datalist");
+    dl.id = `artist-suggest-${++_artistDlSeq}`;
+    input.setAttribute("list", dl.id);
+    const refresh = () => {
+      const isArtist = input.inputMode === "text" && input.closest(".is-artist");
+      dl.innerHTML = "";
+      if (!isArtist) return;
+      const q = input.value.trim().toLowerCase();
+      const seen = new Map();
+      getAllLibrarySongs().forEach((s) => {
+        const a = String(s.artist || "").trim();
+        if (a && !seen.has(a.toLowerCase())) seen.set(a.toLowerCase(), a);
+      });
+      [...seen.values()]
+        .filter((a) => !q || a.toLowerCase().startsWith(q) || a.toLowerCase().includes(q))
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, 20)
+        .forEach((a) => {
+          const o = document.createElement("option");
+          o.value = a;
+          dl.appendChild(o);
+        });
+    };
+    input.addEventListener("focus", refresh);
+    input.addEventListener("input", refresh);
+    input.parentNode ? input.parentNode.appendChild(dl) : setTimeout(() => input.parentNode && input.parentNode.appendChild(dl));
+    input._artistDl = dl;
+    return dl;
+  }
+
+  // Make lyric/chord editors behave like a code editor:
+  // - Tab inserts spaces (Shift+Tab still leaves the box)
+  // - Space is inserted literally (stops macOS "double-space -> period" and autocorrect)
+  // - No spellcheck / Grammarly interference
+  function enableTabIndent(ta) {
+    if (ta._hardened) return;
+    ta._hardened = true;
+    ta.spellcheck = false;
+    ["autocomplete", "autocorrect", "autocapitalize"].forEach((a) => ta.setAttribute(a, "off"));
+    ["data-gramm", "data-gramm_editor", "data-enable-grammarly", "data-lt-active"].forEach((a) => ta.setAttribute(a, "false"));
+    const insert = (text) => {
+      const sx = window.scrollX;
+      const sy = window.scrollY;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      if (typeof ta.setRangeText === "function") {
+        ta.setRangeText(text, start, end, "end");
+      } else {
+        ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + text.length;
+      }
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      if (window.scrollX !== sx || window.scrollY !== sy) {
+        window.scrollTo(sx, sy);
+      }
+    };
+    ta.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.key === "Tab" && !e.shiftKey) {
+        e.preventDefault();
+        insert("    ");
+      } else if (e.key === " ") {
+        e.preventDefault();
+        insert(" ");
+      }
+    });
   }
 
   function getAllLibrarySongs() {
@@ -1242,7 +1313,7 @@
     while ((m = re.exec(chordLine)) !== null) {
       const prefix = chordLine.slice(0, m.index);
       const px = measureWidth(prefix, EDITOR_FONT_PX, "400");
-      const em = Math.round((px / EDITOR_FONT_PX) * 100) / 100;
+      const em = Math.round((px / EDITOR_FONT_PX) * 1000) / 1000;
       chords.push({ label: m[0], em });
     }
     return chords;
@@ -2039,6 +2110,7 @@
       numInput.type = "text";
       numInput.className = "add-song-input";
       numInput.autocomplete = "off";
+    attachArtistSuggestions(numInput);
       leftGroup.appendChild(leftLabelEl);
       leftGroup.appendChild(numInput);
 
@@ -2073,6 +2145,16 @@
       lyricsInput.placeholder = "Write lyrics & chords in English or नेपाली...\n\nChorus\nG          D\nType lyrics here...";
       lyricsInput.rows = 8;
       lyricsInput.required = true;
+    lyricsInput.spellcheck = false;
+    lyricsInput.setAttribute("autocomplete", "off");
+    lyricsInput.setAttribute("autocorrect", "off");
+    lyricsInput.setAttribute("autocapitalize", "off");
+    lyricsInput.setAttribute("data-gramm", "false");
+    lyricsInput.setAttribute("data-gramm_editor", "false");
+    lyricsInput.setAttribute("data-enable-grammarly", "false");
+    lyricsInput.setAttribute("data-lt-active", "false");
+    lyricsInput.wrap = "off";
+    enableTabIndent(lyricsInput);
 
       const actionsRow = document.createElement("div");
       actionsRow.className = "add-song-actions";
@@ -2798,14 +2880,14 @@
     const zoomOutBtn = document.createElement("button");
     zoomOutBtn.type = "button";
     zoomOutBtn.className = "zoom-btn out";
-    zoomOutBtn.textContent = "−";
+    zoomOutBtn.textContent = "A−";
     zoomOutBtn.disabled = zoomLevel <= ZOOM_MIN;
     zoomOutBtn.addEventListener("click", () => changeZoom(-ZOOM_STEP));
 
     const zoomInBtn = document.createElement("button");
     zoomInBtn.type = "button";
     zoomInBtn.className = "zoom-btn in";
-    zoomInBtn.textContent = "+";
+    zoomInBtn.textContent = "A+";
     zoomInBtn.disabled = zoomLevel >= ZOOM_MAX;
     zoomInBtn.addEventListener("click", () => changeZoom(ZOOM_STEP));
 
@@ -3061,6 +3143,7 @@
 
       const textarea = document.createElement("textarea");
       textarea.className = "song-editor";
+      enableTabIndent(textarea);
       textarea.spellcheck = false;
       textarea.value = song.rawText || "";
 
@@ -3095,6 +3178,7 @@
     renderRawTextSong(article, song.rawText || "", txCtx);
     appEl.appendChild(article);
     appEl.appendChild(buildBibleVerseSection(song.id));
+    appEl.appendChild(buildResourcesSection(song.id));
   }
 
   function renderList() {
@@ -3511,6 +3595,183 @@
     return wrap;
   }
 
+  function buildResourcesSection(songKey) {
+    const key = String(songKey || "").trim();
+    const wrap = document.createElement("section");
+    wrap.className = "resources-wrap";
+    if (!key) return wrap;
+
+    const localKey = `anugraha_resources_${key}`;
+    const normalizeResources = (data) => {
+      if (!data) return [];
+      if (Array.isArray(data)) return data.filter((r) => r && r.url);
+      if (typeof data === "object") {
+        if (data.url) return [{ id: data.id || "r_legacy", ...data }];
+        return Object.values(data).filter((r) => r && r.url);
+      }
+      return [];
+    };
+
+    const normalizeUrl = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://${s}`;
+    };
+
+    let resources = [];
+    try {
+      const raw = localStorage.getItem(localKey);
+      if (raw) resources = normalizeResources(JSON.parse(raw));
+    } catch {}
+
+    let editingIndex = null;
+
+    const saveResourcesToCloud = async (list) => {
+      try {
+        if (list.length) localStorage.setItem(localKey, JSON.stringify(list));
+        else localStorage.removeItem(localKey);
+      } catch {}
+      if (!DB_URL) return true;
+      try {
+        const url = `${DB_URL}/songs_edits/resources/${encodeURIComponent(key)}.json`;
+        const res = await fetch(url, {
+          method: list.length ? "PUT" : "DELETE",
+          headers: list.length ? { "Content-Type": "application/json" } : undefined,
+          body: list.length ? JSON.stringify(list) : undefined,
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    };
+
+    const renderResourceForm = (existing, idx) => {
+      const form = document.createElement("form");
+      form.className = "bible-verse-form resource-form";
+      form.innerHTML = `
+        <div class="bible-verse-head">
+          <span class="resource-kicker">▶ ${existing ? "Edit YouTube Link" : "Add YouTube Link"}</span>
+        </div>
+        <input type="url" class="add-song-input res-url-input" placeholder="Paste YouTube link (https://youtu.be/...)" value="${escapeHtml((existing && existing.url) || "")}" required />
+        <div class="bible-verse-actions">
+          ${existing ? `<button type="button" class="bible-remove-btn">Remove</button>` : `<span></span>`}
+          <div class="bible-verse-actions-right">
+            <button type="button" class="bible-cancel-btn">Cancel</button>
+            <button type="submit" class="bible-save-btn">Save Link</button>
+          </div>
+        </div>
+      `;
+
+      const urlInput = form.querySelector(".res-url-input");
+      const saveBtn = form.querySelector(".bible-save-btn");
+
+      form.querySelector(".bible-cancel-btn").addEventListener("click", () => {
+        editingIndex = null;
+        renderResourcesUI();
+      });
+
+      const removeBtn = form.querySelector(".bible-remove-btn");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", async () => {
+          removeBtn.disabled = true;
+          const next = resources.filter((_, i) => i !== idx);
+          await saveResourcesToCloud(next);
+          resources = next;
+          editingIndex = null;
+          renderResourcesUI();
+        });
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = normalizeUrl(urlInput.value);
+        if (!url) return;
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+        const item = {
+          id: (existing && existing.id) || `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          url,
+          addedBy: (currentUser && currentUser.name) || "Choir Member",
+          updatedAt: Date.now(),
+        };
+        const next = existing
+          ? resources.map((r, i) => (i === idx ? item : r))
+          : [...resources, item];
+        await saveResourcesToCloud(next);
+        resources = next;
+        editingIndex = null;
+        renderResourcesUI();
+      });
+
+      setTimeout(() => urlInput.focus(), 0);
+      return form;
+    };
+
+    const renderResourcesUI = () => {
+      wrap.innerHTML = "";
+
+      resources.forEach((r, idx) => {
+        if (editingIndex === idx) {
+          wrap.appendChild(renderResourceForm(r, idx));
+          return;
+        }
+        const card = document.createElement("div");
+        card.className = "resource-card";
+        card.innerHTML = `
+          <a class="resource-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+            <span class="resource-yt-badge" aria-hidden="true">▶</span>
+            <span class="resource-info">
+              <span class="resource-title">${escapeHtml(r.url)}</span>
+              ${r.addedBy ? `<span class="resource-meta">Shared by ${escapeHtml(r.addedBy)}</span>` : ""}
+            </span>
+          </a>
+          <button type="button" class="resource-edit-btn">Edit</button>
+        `;
+        card.querySelector(".resource-edit-btn").addEventListener("click", () => {
+          editingIndex = idx;
+          renderResourcesUI();
+        });
+        wrap.appendChild(card);
+      });
+
+      if (editingIndex === -1) {
+        wrap.appendChild(renderResourceForm(null, -1));
+      } else {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "resource-add-btn";
+        addBtn.innerHTML = `<span class="resource-add-icon">▶</span><span>+ Add Resource (YouTube)</span>`;
+        addBtn.addEventListener("click", () => {
+          editingIndex = -1;
+          renderResourcesUI();
+        });
+        wrap.appendChild(addBtn);
+      }
+    };
+
+    renderResourcesUI();
+
+    if (DB_URL) {
+      fetch(`${DB_URL}/songs_edits/resources/${encodeURIComponent(key)}.json`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const next = normalizeResources(data);
+          if (JSON.stringify(next) !== JSON.stringify(resources)) {
+            resources = next;
+            try {
+              if (next.length) localStorage.setItem(localKey, JSON.stringify(next));
+              else localStorage.removeItem(localKey);
+            } catch {}
+            if (editingIndex === null) renderResourcesUI();
+          }
+        })
+        .catch(() => {});
+    }
+
+    return wrap;
+  }
+
   function renderRawTextSong(article, rawText, txCtx) {
     const rawLines = rawText.replace(/\r\n/g, "\n").split("\n");
     const list = document.createElement("div");
@@ -3595,7 +3856,7 @@
             const span = document.createElement("span");
             span.className = "chord";
             span.textContent = transposeChord(c.label, txCtx.semitones, txCtx.useFlats);
-            const scaledEm = Math.round(((c.em * LYRIC_FONT_PX) / CHORD_FONT_PX) * 100) / 100;
+            const scaledEm = Math.round(((c.em * LYRIC_FONT_PX) / CHORD_FONT_PX) * 1000) / 1000;
             span.style.left = `${scaledEm}em`;
             chordRow.appendChild(span);
           });
@@ -3818,8 +4079,13 @@
   }
 
   function autoResize(textarea) {
+    const sx = window.scrollX;
+    const sy = window.scrollY;
     textarea.style.height = "auto";
     textarea.style.height = `${Math.max(420, textarea.scrollHeight + 24)}px`;
+    if (window.scrollX !== sx || window.scrollY !== sy) {
+      window.scrollTo(sx, sy);
+    }
   }
 
   function canFullscreen() {
@@ -3917,7 +4183,7 @@
     const zoomOutBtn = document.createElement("button");
     zoomOutBtn.type = "button";
     zoomOutBtn.className = "zoom-btn out";
-    zoomOutBtn.textContent = "−";
+    zoomOutBtn.textContent = "A−";
     zoomOutBtn.setAttribute("aria-label", "Zoom out");
     zoomOutBtn.disabled = zoomLevel <= ZOOM_MIN;
     zoomOutBtn.addEventListener("click", () => changeZoom(-ZOOM_STEP));
@@ -3925,7 +4191,7 @@
     const zoomInBtn = document.createElement("button");
     zoomInBtn.type = "button";
     zoomInBtn.className = "zoom-btn in";
-    zoomInBtn.textContent = "+";
+    zoomInBtn.textContent = "A+";
     zoomInBtn.setAttribute("aria-label", "Zoom in");
     zoomInBtn.disabled = zoomLevel >= ZOOM_MAX;
     zoomInBtn.addEventListener("click", () => changeZoom(ZOOM_STEP));
@@ -4011,6 +4277,7 @@
 
       const textarea = document.createElement("textarea");
       textarea.className = "song-editor";
+      enableTabIndent(textarea);
       textarea.spellcheck = false;
       textarea.value = songToRawText(song);
       textarea.placeholder = "Intro:\nE  B  A  E\n\nChorus\nE          B\nType lyrics here...";
@@ -4056,6 +4323,7 @@
 
     appEl.appendChild(article);
     appEl.appendChild(buildBibleVerseSection(`christmas_${song.id}`));
+    appEl.appendChild(buildResourcesSection(`christmas_${song.id}`));
   }
 
   const CHOIR_MEMBERS = [
@@ -4481,6 +4749,7 @@
     numInput.type = "text";
     numInput.className = "add-song-input";
     numInput.autocomplete = "off";
+    attachArtistSuggestions(numInput);
     leftGroup.appendChild(leftLabelEl);
     leftGroup.appendChild(numInput);
 
@@ -4591,6 +4860,38 @@
     lyricsInput.placeholder = "Write lyrics & chords in English or नेपाली...\n\nVerse 1\nG          D\nType lyrics here...\n\nChorus\nC          G\nType chorus here...";
     lyricsInput.rows = 10;
     lyricsInput.required = true;
+    lyricsInput.spellcheck = false;
+    lyricsInput.setAttribute("autocomplete", "off");
+    lyricsInput.setAttribute("autocorrect", "off");
+    lyricsInput.setAttribute("autocapitalize", "off");
+    lyricsInput.setAttribute("data-gramm", "false");
+    lyricsInput.setAttribute("data-gramm_editor", "false");
+    lyricsInput.setAttribute("data-enable-grammarly", "false");
+    lyricsInput.setAttribute("data-lt-active", "false");
+    lyricsInput.wrap = "off";
+    enableTabIndent(lyricsInput);
+
+    const tagRow = document.createElement("div");
+    tagRow.className = "add-song-tags";
+    tagRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:8px 0";
+    ["Intro", "Verse 1", "Verse 2", "Pre-Chorus", "Chorus", "Bridge", "Interlude", "Outro"].forEach((name) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cat-pill";
+      b.textContent = `+ ${name}`;
+      b.addEventListener("click", () => {
+        const v = lyricsInput.value;
+        const pos = lyricsInput.selectionStart == null ? v.length : lyricsInput.selectionStart;
+        const before = v.slice(0, pos);
+        const lead = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
+        const ins = `${lead}${name}\n`;
+        lyricsInput.value = before + ins + v.slice(pos);
+        const np = before.length + ins.length;
+        lyricsInput.focus();
+        lyricsInput.setSelectionRange(np, np);
+      });
+      tagRow.appendChild(b);
+    });
 
     const actionsRow = document.createElement("div");
     actionsRow.className = "add-song-actions";
@@ -4609,6 +4910,7 @@
     form.appendChild(catRow);
     form.appendChild(scanRow);
     form.appendChild(metaRow);
+    form.appendChild(tagRow);
     form.appendChild(lyricsInput);
     form.appendChild(actionsRow);
 

@@ -3361,3 +3361,364 @@ body.song-mode:fullscreen {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Lyrics + chords box: match the exact view font so chords stay above the exact letter when saved */
+.add-song-textarea {
+  font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, sans-serif;
+  font-size: 16.5px;
+  white-space: pre;
+  overflow-x: auto;
+  caret-color: #111;
+  tab-size: 4;
+}
+
+.song-editor {
+  font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, sans-serif;
+  white-space: pre;
+  overflow-x: auto;
+  caret-color: #111;
+  tab-size: 4;
+}
+
+/* Song Resources (YouTube Links) */
+.resources-wrap {
+  margin: -1.5rem 0 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.resource-add-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.05);
+  color: #b91c1c;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.resource-add-btn:hover {
+  background: rgba(220, 38, 38, 0.11);
+  border-color: #b91c1c;
+}
+
+.resource-add-icon {
+  font-size: 0.78rem;
+}
+
+.resource-kicker {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.resource-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  background: #fffafa;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-left: 4px solid #dc2626;
+  border-radius: 14px;
+}
+
+.resource-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.resource-yt-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resource-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resource-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #1c1917;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-meta {
+  font-size: 0.76rem;
+  color: #78716c;
+  margin-top: 0.1rem;
+}
+
+.resource-edit-btn {
+  flex-shrink: 0;
+  background: rgba(220, 38, 38, 0.09);
+  color: #b91c1c;
+  border: none;
+  border-radius: 999px;
+  padding: 0.25rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resource-edit-btn:hover {
+  background: rgba(220, 38, 38, 0.16);
+}
+
+/* Editorial Clean Song Page UI (matches mockup) */
+body.song-mode {
+  background: #faf7f2;
+}
+
+body.song-mode .song-topbar-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.35rem 0 0.85rem;
+  color: #1c1412;
+}
+
+body.song-mode .song-topbar-card .back-link {
+  background: #ffffff;
+  color: #2b181b;
+  border: 1px solid #dfd8ce;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+}
+
+body.song-mode .song-topbar-card .back-link:hover {
+  background: #f5f0e8;
+}
+
+body.song-mode .song-topbar-card .transpose-control,
+body.song-mode .song-topbar-card .zoom-control {
+  background: transparent;
+  border: none;
+  gap: 0.4rem;
+  padding: 0;
+}
+
+body.song-mode .song-topbar-card .transpose-btn,
+body.song-mode .song-topbar-card .zoom-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2b181b;
+  border: 1px solid #dfd8ce;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+body.song-mode .song-topbar-card .transpose-btn:hover,
+body.song-mode .song-topbar-card .zoom-btn:hover {
+  background: #f5f0e8;
+}
+
+body.song-mode .song-topbar-card .transpose-key {
+  color: #1c1412;
+  font-weight: 700;
+  font-size: 0.92rem;
+  min-width: 28px;
+  text-align: center;
+}
+
+body.song-mode .song-topbar-card .edit-btn {
+  background: #5a1622;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.48rem 1.15rem;
+  font-weight: 700;
+}
+
+body.song-mode .song-topbar-card .edit-btn:hover {
+  background: #731d2c;
+}
+
+body.song-mode .song-topbar-card .assign-sat-btn {
+  background: #ffffff;
+  color: #5a1622;
+  border: 1px solid #dfd8ce;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 600;
+}
+
+body.song-mode .song-header-compact {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+body.song-mode .song-topbar-card .song-eyebrow,
+body.song-mode .song-topbar-card .cat-badge {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #166534;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+body.song-mode .song-topbar-card .song-title {
+  color: #1c1412;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+body.song-mode .song-cards {
+  gap: 14px;
+}
+
+body.song-mode .song-card,
+body.song-mode .song-card.kind-verse,
+body.song-mode .song-card.kind-intro,
+body.song-mode .song-card.kind-music,
+body.song-mode .song-card.kind-bridge,
+body.song-mode .song-card.kind-outro {
+  background: #ffffff;
+  border: 1px solid #e8e2d9;
+  border-left: 1px solid #e8e2d9;
+  border-radius: 18px;
+  padding: 1.15rem 1.35rem;
+  box-shadow: none;
+}
+
+body.song-mode .song-card .section-label {
+  color: #6b1d2a;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+body.song-mode .song-card.kind-chorus {
+  background: #661b26;
+  border: 1px solid #661b26;
+  border-left: 1px solid #661b26;
+  color: #ffffff;
+}
+
+body.song-mode .song-card.kind-chorus .section-label {
+  color: #f3d285;
+}
+
+body.song-mode .song-card.kind-chorus .lyric-line,
+body.song-mode .song-card.kind-chorus .lyrics-line,
+body.song-mode .song-card.kind-chorus p,
+body.song-mode .song-card.kind-chorus span {
+  color: #ffffff;
+}
+
+body.song-mode .song-card.kind-chorus .chord-line,
+body.song-mode .song-card.kind-chorus .chord-token,
+body.song-mode .song-card.kind-chorus .chord {
+  color: #f8d477;
+}
+
+/* Fix Chorus lyrics contrast & Mobile responsive song header */
+body.song-mode .song-card.kind-chorus,
+body.song-mode .song-card.kind-chorus div,
+body.song-mode .song-card.kind-chorus p,
+body.song-mode .song-card.kind-chorus span {
+  color: #ffffff !important;
+}
+
+body.song-mode .song-card.kind-chorus .section-label {
+  color: #f3d285 !important;
+}
+
+body.song-mode .song-card.kind-chorus .chord-line,
+body.song-mode .song-card.kind-chorus .chord-token,
+body.song-mode .song-card.kind-chorus .chord,
+body.song-mode .song-card.kind-chorus .raw-chord {
+  color: #f8d477 !important;
+}
+
+body.song-mode .song-topbar-card .song-title {
+  font-size: clamp(1.18rem, 4.6vw, 1.6rem);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+body.song-mode .song-topbar-card .song-topbar,
+body.song-mode .song-topbar-card .topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+body.song-mode .song-topbar-card .song-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 600px) {
+  body.song-mode .song-topbar-card {
+    padding: 0.25rem 0 0.65rem;
+  }
+
+  body.song-mode .song-topbar-card .back-link {
+    padding: 0.35rem 0.72rem;
+    font-size: 0.8rem;
+  }
+
+  body.song-mode .song-topbar-card .transpose-btn,
+  body.song-mode .song-topbar-card .zoom-btn {
+    width: 31px;
+    height: 31px;
+    font-size: 0.76rem;
+  }
+
+  body.song-mode .song-topbar-card .transpose-key {
+    font-size: 0.8rem;
+    min-width: 20px;
+  }
+
+  body.song-mode .song-topbar-card .edit-btn {
+    padding: 0.36rem 0.82rem;
+    font-size: 0.8rem;
+  }
+
+  body.song-mode .song-header-compact {
+    margin-top: 0.65rem;
+  }
+
+  body.song-mode .song-card {
+    padding: 0.95rem 1rem !important;
+    border-radius: 15px !important;
+  }
+}
